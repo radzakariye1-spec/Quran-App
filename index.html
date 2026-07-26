@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hifz Practice Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Hifz Practice Tool</h1>
+      <p class="subtitle">Select a Surah, Juz, or Dua to practice your revision</p>
+
+      <div class="view-tabs">
+        <button id="tab-surahs" class="tab-btn active" onclick="switchMainTab('surahs')">Surahs</button>
+        <button id="tab-juzs" class="tab-btn" onclick="switchMainTab('juzs')">Juzs (1-30)</button>
+        <button id="tab-duas" class="tab-btn" onclick="switchMainTab('duas')">Duas</button>
+      </div>
+    </header>
+    
+    <div id="surah-grid" class="surah-grid"></div>
+    <div id="juz-grid" class="juz-grid" style="display: none;"></div>
+    <div id="dua-grid" class="dua-grid" style="display: none;"></div>
+
+    <div id="practice-view" class="practice-view" style="display: none;">
+      <div class="controls">
+        <button onclick="showGrid()" class="secondary-btn">← Back to Selection</button>
+        <div class="action-buttons">
+          <button id="full-audio-btn" onclick="toggleFullAudio()" class="primary-btn">▶ Play Full Audio</button>
+          <button onclick="toggleHide()" class="primary-btn">Hide / Show Text</button>
+        </div>
+      </div>
+
+      <div id="quran-display" class="quran-list"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

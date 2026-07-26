@@ -1,0 +1,285 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  margin: 0;
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+h1 {
+  margin: 0;
+  color: #0f766e;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+/* Tab Navigation Buttons */
+.view-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tab-btn {
+  background-color: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 8px 20px;
+  font-size: 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background-color: #0d9488;
+  color: white;
+  border-color: #0d9488;
+}
+
+/* Grids */
+.surah-grid, .juz-grid, .dua-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.surah-card, .juz-card, .dua-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.surah-card:hover, .juz-card:hover, .dua-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+  border-color: #0d9488;
+}
+
+.card-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-number {
+  background-color: #f1f5f9;
+  color: #0f766e;
+  font-weight: 700;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.english-name {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+  color: #0f172a;
+}
+
+.english-meaning {
+  font-size: 12px;
+  color: #64748b;
+  margin: 2px 0 0 0;
+}
+
+.arabic-name {
+  font-family: 'Amiri', serif;
+  font-size: 20px;
+  font-weight: bold;
+  color: #0f766e;
+  margin: 0;
+}
+
+.ayah-count {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  display: block;
+  text-align: right;
+}
+
+/* Practice View Controls */
+.practice-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  position: sticky;
+  top: 15px;
+  z-index: 10;
+  background: rgba(248, 250, 252, 0.95);
+  padding: 10px 0;
+  backdrop-filter: blur(5px);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primary-btn {
+  background-color: #0d9488;
+  color: white;
+}
+
+.primary-btn:hover {
+  background-color: #0f766e;
+}
+
+.secondary-btn {
+  background-color: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.secondary-btn:hover {
+  background-color: #e2e8f0;
+}
+
+/* Verse Card Rows */
+.quran-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.surah-header-card {
+  text-align: center;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+.surah-header-title {
+  font-family: 'Amiri', serif;
+  font-size: 28px;
+  color: #0f766e;
+  font-weight: bold;
+  margin: 0;
+}
+
+.bismillah-card {
+  text-align: center;
+  font-family: 'Amiri', serif;
+  font-size: 32px;
+  color: #0d9488;
+  font-weight: bold;
+  padding: 10px 0;
+}
+
+.ayah-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.ayah-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.verse-key {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.play-btn {
+  background: transparent;
+  color: #0f766e;
+  border: 1px solid #0d9488;
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.play-btn:hover {
+  background: #f0fdf4;
+}
+
+/* Verse Content */
+.ayah-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.arabic-text {
+  font-family: 'Amiri', serif;
+  direction: rtl;
+  font-size: 32px;
+  line-height: 2.2;
+  text-align: right;
+  color: #0f172a;
+}
+
+.english-text {
+  font-size: 15px;
+  color: #475569;
+  line-height: 1.6;
+  text-align: left;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+}
+
+/* Blur Effect */
+.hidden .blur-target {
+  filter: blur(8px);
+  user-select: none;
+  transition: filter 0.3s ease;
+}

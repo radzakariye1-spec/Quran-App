@@ -7,6 +7,24 @@ let currentTab = 'surahs';
 // Default Reciter Folder (Mishary Rashid Alafasy)
 const DEFAULT_AUDIO_FOLDER = 'Alafasy_128kbps';
 
+// Official Quranic Sajdah Ayahs mapping (Surah -> Array of Ayah numbers)
+const SAJDAH_MAP = {
+  7: [206],
+  13: [15],
+  16: [50],
+  17: [109],
+  19: [58],
+  22: [18, 77],
+  25: [60],
+  27: [26],
+  32: [15],
+  38: [24],
+  41: [38],
+  53: [62],
+  84: [21],
+  96: [19]
+};
+
 // Curated list of Quranic Duas
 const QURANIC_DUAS = [
   { id: 1, name: "Guidance to the Straight Path", arabicName: "دعاء الهداية", surah: 1, ayahs: [1, 2, 3, 4, 5, 6, 7] },
@@ -30,6 +48,15 @@ window.onload = () => {
   switchMainTab('surahs');
 };
 
+function surahHasSajdah(surahNum) {
+  return SAJDAH_MAP[surahNum] !== undefined;
+}
+
+const SAJDAH_JUZS = [9, 13, 15, 16, 17, 19, 21, 24, 27, 30];
+function juzHasSajdah(juzNum) {
+  return SAJDAH_JUZS.includes(juzNum);
+}
+
 // Explicit Tab Switcher
 function switchMainTab(tabName) {
   currentTab = tabName;
@@ -37,14 +64,15 @@ function switchMainTab(tabName) {
   document.getElementById('tab-surahs').classList.toggle('active', tabName === 'surahs');
   document.getElementById('tab-juzs').classList.toggle('active', tabName === 'juzs');
   document.getElementById('tab-duas').classList.toggle('active', tabName === 'duas');
+  document.getElementById('tab-search').classList.toggle('active', tabName === 'search');
 
   document.getElementById('surah-grid').style.display = tabName === 'surahs' ? 'grid' : 'none';
   document.getElementById('juz-grid').style.display = tabName === 'juzs' ? 'grid' : 'none';
   document.getElementById('dua-grid').style.display = tabName === 'duas' ? 'grid' : 'none';
+  document.getElementById('search-view').style.display = tabName === 'search' ? 'block' : 'none';
   document.getElementById('practice-view').style.display = 'none';
 }
 
-// Generate direct audio URL
 function getAudioUrl(surahNumber, ayahNumber) {
   const paddedSurah = String(surahNumber).padStart(3, '0');
   const paddedAyah = String(ayahNumber).padStart(3, '0');
@@ -66,6 +94,9 @@ async function loadSurahGrid() {
       card.className = 'surah-card';
       card.onclick = () => loadSelectedSurah(surah.number);
 
+      const hasSajdah = surahHasSajdah(surah.number);
+      const sajdahBadge = hasSajdah ? `<span class="grid-sajdah-badge" title="Contains Sajdah Ayah">۩ Sajdah</span>` : '';
+
       card.innerHTML = `
         <div class="card-left">
           <div class="badge-number">${surah.number}</div>
@@ -74,9 +105,12 @@ async function loadSurahGrid() {
             <p class="english-meaning">${surah.englishNameTranslation}</p>
           </div>
         </div>
-        <div class="card-right">
+        <div class="card-right" style="text-align: right;">
           <h3 class="arabic-name">${surah.name}</h3>
-          <span class="ayah-count">${surah.numberOfAyahs} Ayahs</span>
+          <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center; margin-top: 2px;">
+            ${sajdahBadge}
+            <span class="ayah-count">${surah.numberOfAyahs} Ayahs</span>
+          </div>
         </div>
       `;
 
@@ -97,6 +131,9 @@ function loadJuzGrid() {
     card.className = 'juz-card';
     card.onclick = () => loadSelectedJuz(i);
 
+    const hasSajdah = juzHasSajdah(i);
+    const sajdahBadge = hasSajdah ? `<span class="grid-sajdah-badge" title="Contains Sajdah Ayah">۩ Sajdah</span>` : '';
+
     card.innerHTML = `
       <div class="card-left">
         <div class="badge-number">${i}</div>
@@ -105,8 +142,9 @@ function loadJuzGrid() {
           <p class="english-meaning">Part ${i} of Quran</p>
         </div>
       </div>
-      <div class="card-right">
+      <div class="card-right" style="text-align: right;">
         <h3 class="arabic-name">الجزء ${i}</h3>
+        <div style="margin-top: 4px;">${sajdahBadge}</div>
       </div>
     `;
 
@@ -141,8 +179,64 @@ function loadDuaGrid() {
   });
 }
 
+// Search Functionality
+function handleSearchKeyPress(event) {
+  if (event.key === 'Enter') {
+    performSearch();
+  }
+}
+
+async function performSearch() {
+  const query = document.getElementById('search-input').value.trim();
+  const resultsContainer = document.getElementById('search-results');
+
+  if (!query) return;
+
+  resultsContainer.innerHTML = "<p style='text-align:center;'>Searching Quran...</p>";
+
+  try {
+    const response = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/en.sahih`);
+    const data = await response.json();
+
+    if (!data.data || data.data.count === 0) {
+      resultsContainer.innerHTML = "<p style='text-align:center;'>No matching Ayahs found. Try another word.</p>";
+      return;
+    }
+
+    resultsContainer.innerHTML = `<p style='text-align:center; color:#0f766e; font-weight:600;'>Found ${data.data.count} result(s)</p>`;
+
+    const escapedQuery = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+    const regex = new RegExp(`(${escapedQuery})`, 'gi');
+
+    data.data.matches.slice(0, 50).forEach(match => {
+      const card = document.createElement('div');
+      card.className = 'ayah-card searchable-card';
+      card.onclick = () => loadSelectedSurah(match.surah.number, match.numberInSurah);
+
+      const highlightedText = match.text.replace(regex, '<strong style="color: #0d9488; background: #ccfbf1; padding: 0 2px; border-radius: 4px;">$1</strong>');
+      const isSajdah = SAJDAH_MAP[match.surah.number] && SAJDAH_MAP[match.surah.number].includes(match.numberInSurah);
+      const sajdahIndicator = isSajdah ? `<span class="sajdah-inline-badge">۩ Sajdah Ayah</span>` : '';
+
+      card.innerHTML = `
+        <div class="ayah-header">
+          <span class="verse-key">${match.surah.englishName} (${match.surah.number}:${match.numberInSurah}) ${sajdahIndicator}</span>
+          <span style="font-size:12px; color:#0d9488; font-weight:600;">Click to open Surah →</span>
+        </div>
+        <div class="ayah-content">
+          <div class="english-text" style="border:none; padding-top:0;">${highlightedText}</div>
+        </div>
+      `;
+
+      resultsContainer.appendChild(card);
+    });
+
+  } catch (error) {
+    resultsContainer.innerHTML = "<p style='text-align:center;'>Error performing search. Please check connection.</p>";
+  }
+}
+
 // Load Surah Practice View
-async function loadSelectedSurah(surahNumber) {
+async function loadSelectedSurah(surahNumber, scrollToAyahNumber = null) {
   stopAllAudio();
   showPracticeView();
   const displayDiv = document.getElementById('quran-display');
@@ -167,6 +261,16 @@ async function loadSelectedSurah(surahNumber) {
     }
 
     renderAyahCards(arabicData.data.ayahs, englishData.data.ayahs, surahNumber != 1, surahNumber);
+
+    if (scrollToAyahNumber) {
+      setTimeout(() => {
+        const targetElement = document.getElementById(`ayah-${surahNumber}-${scrollToAyahNumber}`);
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetElement.style.border = "2px solid #0d9488";
+        }
+      }, 300);
+    }
   } catch (error) {
     displayDiv.innerHTML = "<p style='text-align:center;'>Error loading Surah.</p>";
   }
@@ -222,14 +326,32 @@ async function loadSelectedJuz(juzNumber) {
       }
 
       const audioUrl = getAudioUrl(ayah.surah.number, ayah.numberInSurah);
+      const isSajdah = SAJDAH_MAP[ayah.surah.number] && SAJDAH_MAP[ayah.surah.number].includes(ayah.numberInSurah);
 
       const ayahCard = document.createElement('div');
-      ayahCard.className = 'ayah-card';
+      ayahCard.className = `ayah-card ${isSajdah ? 'sajdah-card-highlight' : ''}`;
+      ayahCard.id = `ayah-${ayah.surah.number}-${ayah.numberInSurah}`;
+      
+      let sajdahBanner = '';
+      if (isSajdah) {
+        sajdahBanner = `
+          <div class="sajdah-instruction-box">
+            <strong>۩ Sajdah Tilawah Required:</strong> When reciting or hearing this verse, perform one prostration (Sajdah) to Allah, then return to your recitation.
+          </div>
+        `;
+      }
+
       ayahCard.innerHTML = `
         <div class="ayah-header">
-          <span class="verse-key">${ayah.surah.number}:${ayah.numberInSurah}</span>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="verse-key">${ayah.surah.number}:${ayah.numberInSurah}</span>
+            <span class="meta-badge">Juz ${ayah.juz}</span>
+            <span class="meta-badge">Page ${ayah.page}</span>
+            ${isSajdah ? '<span class="sajdah-inline-badge">۩ Sajdah Ayah</span>' : ''}
+          </div>
           <button class="play-btn" onclick="playSingleAudio('${audioUrl}')">▶ Play Ayah</button>
         </div>
+        ${sajdahBanner}
         <div class="ayah-content blur-target">
           <div class="arabic-text">${arabicText} ﴿${ayah.numberInSurah}﴾</div>
           <div class="english-text">${englishAyahs[index].text}</div>
@@ -297,15 +419,32 @@ function renderAyahCards(arabicAyahs, englishAyahs, stripBismillah, fallbackSura
 
     const surahNum = (ayah.surah && ayah.surah.number) ? ayah.surah.number : fallbackSurahNum;
     const audioUrl = getAudioUrl(surahNum, ayah.numberInSurah);
+    const isSajdah = SAJDAH_MAP[surahNum] && SAJDAH_MAP[surahNum].includes(ayah.numberInSurah);
 
     const ayahCard = document.createElement('div');
-    ayahCard.className = 'ayah-card';
+    ayahCard.className = `ayah-card ${isSajdah ? 'sajdah-card-highlight' : ''}`;
+    ayahCard.id = `ayah-${surahNum}-${ayah.numberInSurah}`;
+
+    let sajdahBanner = '';
+    if (isSajdah) {
+      sajdahBanner = `
+        <div class="sajdah-instruction-box">
+          <strong>۩ Sajdah Tilawah Required:</strong> When reciting or hearing this verse, perform one prostration (Sajdah) to Allah, then return to your recitation.
+        </div>
+      `;
+    }
 
     ayahCard.innerHTML = `
       <div class="ayah-header">
-        <span class="verse-key">${surahNum}:${ayah.numberInSurah}</span>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="verse-key">${surahNum}:${ayah.numberInSurah}</span>
+          <span class="meta-badge">Juz ${ayah.juz}</span>
+          <span class="meta-badge">Page ${ayah.page}</span>
+          ${isSajdah ? '<span class="sajdah-inline-badge">۩ Sajdah Ayah</span>' : ''}
+        </div>
         <button class="play-btn" onclick="playSingleAudio('${audioUrl}')">▶ Play Ayah</button>
       </div>
+      ${sajdahBanner}
       <div class="ayah-content blur-target">
         <div class="arabic-text">${arabicText} ﴿${ayah.numberInSurah}﴾</div>
         <div class="english-text">${englishAyahs[index].text}</div>
@@ -367,6 +506,7 @@ function showPracticeView() {
   document.getElementById('surah-grid').style.display = 'none';
   document.getElementById('juz-grid').style.display = 'none';
   document.getElementById('dua-grid').style.display = 'none';
+  document.getElementById('search-view').style.display = 'none';
   document.getElementById('practice-view').style.display = 'flex';
 }
 

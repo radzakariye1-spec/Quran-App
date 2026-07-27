@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hifz Practice Tool</title>
+  <title>Quran Website</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="container">
     <header>
-      <h1>Hifz Practice Tool</h1>
-      <p class="subtitle">Select a Surah, Juz, or Dua to practice your revision</p>
+      <h1>Quran Website</h1>
+      <p class="subtitle">Select a Surah, Juz, Dua, and explore the wonders of the Quran!</p>
 
       <div class="view-tabs">
         <button id="tab-surahs" class="tab-btn active" onclick="switchMainTab('surahs')">Surahs</button>
         <button id="tab-juzs" class="tab-btn" onclick="switchMainTab('juzs')">Juzs (1-30)</button>
         <button id="tab-duas" class="tab-btn" onclick="switchMainTab('duas')">Duas</button>
+        <button id="tab-search" class="tab-btn" onclick="switchMainTab('search')">🔍 Search</button>
       </div>
     </header>
     
@@ -24,9 +25,17 @@
     <div id="juz-grid" class="juz-grid" style="display: none;"></div>
     <div id="dua-grid" class="dua-grid" style="display: none;"></div>
 
+    <div id="search-view" class="search-view" style="display: none;">
+      <div class="search-box-container">
+        <input type="text" id="search-input" placeholder="Search keywords (e.g., 'patience', 'mercy', or Arabic)..." onkeypress="handleSearchKeyPress(event)" />
+        <button onclick="performSearch()" class="primary-btn">Search</button>
+      </div>
+      <div id="search-results" class="quran-list"></div>
+    </div>
+
     <div id="practice-view" class="practice-view" style="display: none;">
       <div class="controls">
-        <button onclick="showGrid()" class="secondary-btn">← Back to Selection</button>
+        <button onclick="showGrid()" class="secondary-btn">← Back</button>
         <div class="action-buttons">
           <button id="full-audio-btn" onclick="toggleFullAudio()" class="primary-btn">▶ Play Full Audio</button>
           <button onclick="toggleHide()" class="primary-btn">Hide / Show Text</button>

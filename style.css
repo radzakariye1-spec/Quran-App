@@ -5,11 +5,12 @@ body {
   background-color: #f8fafc;
   color: #1e293b;
   margin: 0;
-  padding: 30px 15px;
+  padding: 30px 10px;
 }
 
 .container {
-  max-width: 800px;
+  max-width: 100%;
+  width: 98%;
   margin: auto;
 }
 
@@ -30,11 +31,12 @@ h1 {
   margin-bottom: 16px;
 }
 
-/* Tab Navigation Buttons */
+/* Navigation Tabs */
 .view-tabs {
   display: flex;
   justify-content: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .tab-btn {
@@ -49,29 +51,36 @@ h1 {
   transition: all 0.2s ease;
 }
 
+.tab-btn:hover {
+  background-color: #f1f5f9;
+}
+
 .tab-btn.active {
   background-color: #0d9488;
   color: white;
   border-color: #0d9488;
 }
 
-/* Grids */
+/* Content Grids - Exactly 3 columns per row with massive horizontal stretch */
 .surah-grid, .juz-grid, .dua-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
 .surah-card, .juz-card, .dua-card {
   background: white;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: 12px;
+  /* Heavily stretched horizontal padding while keeping vertical size balanced */
+  padding: 22px 65px; 
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .surah-card:hover, .juz-card:hover, .dua-card:hover {
@@ -83,49 +92,92 @@ h1 {
 .card-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 20px;
 }
 
 .badge-number {
   background-color: #f1f5f9;
   color: #0f766e;
   font-weight: 700;
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 17px;
+  flex-shrink: 0;
 }
 
 .english-name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 18px;
   margin: 0;
   color: #0f172a;
 }
 
 .english-meaning {
-  font-size: 12px;
+  font-size: 14px;
   color: #64748b;
-  margin: 2px 0 0 0;
+  margin: 6px 0 0 0;
 }
 
 .arabic-name {
   font-family: 'Amiri', serif;
-  font-size: 20px;
+  font-size: 28px;
   font-weight: bold;
   color: #0f766e;
   margin: 0;
 }
 
 .ayah-count {
-  font-size: 11px;
+  font-size: 13px;
   color: #94a3b8;
-  margin-top: 2px;
+  margin-top: 6px;
   display: block;
   text-align: right;
+}
+
+/* Sajdah Badges for Grids */
+.grid-sajdah-badge {
+  background-color: #fef3c7;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #fde68a;
+  display: inline-block;
+}
+
+/* Search Bar & View */
+.search-box-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.search-box-container input {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+}
+
+.search-box-container input:focus {
+  border-color: #0d9488;
+}
+
+.searchable-card {
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.searchable-card:hover {
+  border-color: #0d9488;
+  transform: translateY(-2px);
 }
 
 /* Practice View Controls */
@@ -182,7 +234,7 @@ button {
   background-color: #e2e8f0;
 }
 
-/* Verse Card Rows */
+/* Verse Cards */
 .quran-list {
   display: flex;
   flex-direction: column;
@@ -223,11 +275,17 @@ button {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
+.sajdah-card-highlight {
+  border-left: 5px solid #d97706 !important;
+}
+
 .ayah-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .verse-key {
@@ -237,6 +295,39 @@ button {
   background: #f1f5f9;
   padding: 4px 10px;
   border-radius: 6px;
+}
+
+/* Meta Badges for Juz & Page Numbers */
+.meta-badge {
+  background-color: #f0fdf4;
+  color: #166534;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #bbf7d0;
+}
+
+.sajdah-inline-badge {
+  background-color: #fef3c7;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #fde68a;
+  margin-left: 2px;
+}
+
+.sajdah-instruction-box {
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  line-height: 1.5;
 }
 
 .play-btn {
@@ -277,7 +368,7 @@ button {
   padding-top: 12px;
 }
 
-/* Blur Effect */
+/* Blur Effect for Practice Mode */
 .hidden .blur-target {
   filter: blur(8px);
   user-select: none;
